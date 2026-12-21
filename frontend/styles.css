@@ -1,0 +1,188 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #182230;
+  background: #f5f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.site-header {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  padding: 0 8%;
+  background: #fff;
+  border-bottom: 1px solid #e6eaf0;
+}
+
+.brand {
+  color: #3157c8;
+  font-size: 1.15rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.page {
+  width: min(760px, calc(100% - 40px));
+  margin: 64px auto;
+}
+
+.intro {
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: #52647e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 10px;
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  letter-spacing: -0.04em;
+}
+
+.intro-copy {
+  margin-bottom: 0;
+  color: #64748b;
+}
+
+.panel,
+.task-section {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(24 34 48 / 4%);
+}
+
+.panel {
+  margin-bottom: 24px;
+}
+
+h2 {
+  margin-bottom: 18px;
+  font-size: 1.1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: #344256;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  padding: 12px 14px;
+  border: 1px solid #ccd4e0;
+  border-radius: 7px;
+  color: inherit;
+  font: inherit;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #9db2ff;
+  outline-offset: 2px;
+}
+
+button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 7px;
+  background: #3157c8;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2648ad;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-heading h2 {
+  margin-bottom: 0;
+}
+
+.task-count {
+  min-width: 24px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3157c8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.empty-state {
+  margin: 18px 0 0;
+  color: #718096;
+}
+
+.task-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-item {
+  padding: 14px 16px;
+  border: 1px solid #e6eaf0;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .page {
+    margin: 40px auto;
+  }
+
+  .panel,
+  .task-section {
+    padding: 20px;
+  }
+
+  .form-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
