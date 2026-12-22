@@ -1,6 +1,7 @@
 package com.studentpm.model;
 
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Objects;
 
 /** Represents an academic project and the team responsible for it. */
@@ -13,7 +14,10 @@ public class Project {
 
     public Project(String id, String title, String description, Team team, LocalDate deadline) {
         this.id = requireText(id, "Project ID");
-        updateDetails(title, description, team, deadline);
+        this.title = requireText(title, "Project title");
+        this.description = description == null ? "" : description.trim();
+        this.team = team;
+        this.deadline = deadline;
     }
 
     public String getId() { return id; }
@@ -37,8 +41,8 @@ public class Project {
     }
 
     @Override public boolean equals(Object other) {
-        return other instanceof Project project && id.equals(project.id);
+        return other instanceof Project project && id.equalsIgnoreCase(project.id);
     }
-    @Override public int hashCode() { return Objects.hash(id); }
+    @Override public int hashCode() { return Objects.hash(id.toLowerCase(Locale.ROOT)); }
     @Override public String toString() { return title + " (" + id + ")"; }
 }
