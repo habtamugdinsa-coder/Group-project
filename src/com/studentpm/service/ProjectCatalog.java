@@ -1,4 +1,4 @@
-package com.studentpm.services;
+package com.studentpm.service;
 
 import com.studentpm.model.Project;
 import com.studentpm.model.Team;
@@ -27,12 +27,15 @@ public class ProjectCatalog {
     }
 
     public boolean delete(String id) {
-        return projects.removeIf(project -> project.getId().equals(id));
+        if (id == null || id.isBlank()) return false;
+        String target = id.trim();
+        return projects.removeIf(project -> project.getId().equalsIgnoreCase(target));
     }
 
     public Optional<Project> findById(String id) {
-        if (id == null) return Optional.empty();
-        return projects.stream().filter(project -> project.getId().equals(id.trim())).findFirst();
+        if (id == null || id.isBlank()) return Optional.empty();
+        String target = id.trim();
+        return projects.stream().filter(project -> project.getId().equalsIgnoreCase(target)).findFirst();
     }
 
     public List<Project> search(String query) {
