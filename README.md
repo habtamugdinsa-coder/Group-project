@@ -1,9 +1,16 @@
 # Group-project
 A Java project-management application for creating academic projects and organizing teams.
 
-## Build and test
+## Run with JavaFX
 
-The project uses Java 21+ and Maven. Install Java 21 or newer and Maven 3.9+, then run:
+The application uses Java 21+ and Maven. Install Java 21 or newer and Maven 3.9+, then run:
+
+```powershell
+cd "C:\Users\jituw\OneDrive\Desktop\OOP\Group-project"
+mvn javafx:run
+```
+
+Run tests with:
 
 ```powershell
 mvn test
@@ -12,4 +19,4 @@ mvn test
 Project data is saved automatically to:
 `%USERPROFILE%\.student-project-manager\projects.tsv`
 
-Saved projects and teams are loaded when a `ProjectCatalog` is created. This repository currently contains the project models and catalog services, without a desktop user interface.
+Saved projects and teams are loaded when the application starts.
