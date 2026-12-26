@@ -46,8 +46,11 @@ public class Main {
                 case 5 -> progressTrackingMenu();
                 case 6 -> progressReportingMenu();
                 case 0 -> {
-                    saveAllData();
-                    System.out.println("Data saved. Thank you for using SPMS!");
+                    if (saveAllData()) {
+                        System.out.println("Data saved. Thank you for using SPMS!");
+                    } else {
+                        System.out.println("Warning: One or more files could not be saved. Exiting SPMS.");
+                    }
                 }
                 default -> System.out.println("Invalid choice. Please try again.");
             }
@@ -98,10 +101,12 @@ public class Main {
         try {
             System.out.println("\n--- Create New Project ---");
             String id = console.readNonEmpty("Enter Project ID: ");
+            if (projectCatalog.findById(id).isPresent()) {
+                System.out.println("Error: Project ID already exists: " + id);
+                return;
+            }
             String title = console.readNonEmpty("Enter Project Title: ");
             String description = console.readLine("Enter Project Description: ");
-
-            Team team = selectOrCreateTeam();
 
             LocalDate deadline = console.readDate("Enter Project Deadline (YYYY-MM-DD): ");
             if (deadline.isBefore(LocalDate.now())) {
@@ -109,7 +114,16 @@ public class Main {
                 return;
             }
 
-            Project project = projectCatalog.create(id, title, description, team, deadline);
+            TeamSelection selection = selectOrCreateTeam();
+            Project project;
+            try {
+                project = projectCatalog.create(id, title, description, selection.team(), deadline);
+            } catch (IllegalArgumentException e) {
+                if (selection.created()) {
+                    teams.remove(selection.team());
+                }
+                throw e;
+            }
             saveAllData();
             System.out.println("Project created successfully: " + project);
         } catch (IllegalArgumentException e) {
@@ -176,12 +190,23 @@ public class Main {
 
     private static void deleteProject() {
         String id = console.readNonEmpty("Enter Project ID to delete: ");
-        if (projectCatalog.delete(id)) {
-            saveAllData();
-            System.out.println("Project deleted successfully!");
-        } else {
+        List<Task> linkedTasks = taskManager.getTasksByProject(id);
+        if (!projectCatalog.delete(id)) {
             System.out.println("Project not found.");
+            return;
         }
+        if (!linkedTasks.isEmpty()) {
+            String answer = console.readLine(
+                    "Project has " + linkedTasks.size() + " linked task(s). Also delete them? (y/n): ");
+            if (answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("yes")) {
+                int removed = taskManager.removeTasksByProject(id);
+                System.out.println("Deleted " + removed + " linked task(s).");
+            } else {
+                System.out.println("Kept " + linkedTasks.size() + " task(s) (their project ID no longer exists).");
+            }
+        }
+        saveAllData();
+        System.out.println("Project deleted successfully!");
     }
 
     // ==================== 2. TEAM & STUDENT MANAGEMENT ====================
@@ -427,8 +452,9 @@ public class Main {
             if (findStudentById(studentId).isEmpty()) {
                 System.out.println("Warning: Student '" + studentId + "' is not registered yet.");
             }
-            taskManager.assignTask(taskId, studentId);
-            saveAllData();
+            if (taskManager.assignTask(taskId, studentId)) {
+                saveAllData();
+            }
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
@@ -437,15 +463,17 @@ public class Main {
     private static void updateTaskStatus() {
         String taskId = console.readNonEmpty("Enter Task ID: ");
         TaskStatus status = console.readStatus("Enter New Status");
-        taskManager.updateTaskStatus(taskId, status);
-        saveAllData();
+        if (taskManager.updateTaskStatus(taskId, status)) {
+            saveAllData();
+        }
     }
 
     private static void updateTaskPriority() {
         String taskId = console.readNonEmpty("Enter Task ID: ");
         TaskPriority priority = console.readPriority("Enter New Priority");
-        taskManager.updateTaskPriority(taskId, priority);
-        saveAllData();
+        if (taskManager.updateTaskPriority(taskId, priority)) {
+            saveAllData();
+        }
     }
 
     private static void deleteTask() {
@@ -621,16 +649,19 @@ public class Main {
 
     // ==================== HELPERS & STORAGE ====================
 
-    private static Team selectOrCreateTeam() {
+    private record TeamSelection(Team team, boolean created) {
+    }
+
+    private static TeamSelection selectOrCreateTeam() {
         String teamId = console.readNonEmpty("Enter Team ID: ");
         Optional<Team> existing = findTeamById(teamId);
         if (existing.isPresent()) {
-            return existing.get();
+            return new TeamSelection(existing.get(), false);
         }
         String teamName = console.readNonEmpty("New team — enter Team Name: ");
         Team team = new Team(teamId, teamName);
         teams.add(team);
-        return team;
+        return new TeamSelection(team, true);
     }
 
     private static Optional<Student> findStudentById(String id) {
@@ -668,10 +699,12 @@ public class Main {
         }
     }
 
-    private static void saveAllData() {
-        fileStorage.saveStudents(students);
-        fileStorage.saveTeams(teams);
-        fileStorage.saveProjects(projectCatalog.listAll());
-        fileStorage.saveTasks(taskManager.getAllTasks());
+    private static boolean saveAllData() {
+        boolean ok = true;
+        ok &= fileStorage.saveStudents(students);
+        ok &= fileStorage.saveTeams(teams);
+        ok &= fileStorage.saveProjects(projectCatalog.listAll());
+        ok &= fileStorage.saveTasks(taskManager.getAllTasks());
+        return ok;
     }
 }

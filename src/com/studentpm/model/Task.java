@@ -17,10 +17,21 @@ public class Task {
                 String description, String projectId,
                 Deadline deadline, TaskPriority priority) {
 
-        this.taskId = taskId;
+        if (taskId == null || taskId.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                "Task ID cannot be empty."
+            );
+        }
+        if (projectId == null || projectId.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                "Project ID cannot be empty."
+            );
+        }
+
+        this.taskId = taskId.trim();
         updateTitle(title);
         this.description = description;
-        this.projectId = projectId;
+        this.projectId = projectId.trim();
         updateDeadline(deadline);
         updatePriority(priority);
         this.status = TaskStatus.NOT_STARTED;
