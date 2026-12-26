@@ -98,6 +98,18 @@ public class TaskManager {
                 task.getTaskId() != null && task.getTaskId().equalsIgnoreCase(target));
     }
 
+    // Remove all tasks belonging to a project; returns how many were removed
+    public int removeTasksByProject(String projectId) {
+        if (projectId == null || projectId.trim().isEmpty()) {
+            return 0;
+        }
+        String target = projectId.trim();
+        int before = tasks.size();
+        tasks.removeIf(task ->
+                task.getProjectId() != null && task.getProjectId().equalsIgnoreCase(target));
+        return before - tasks.size();
+    }
+
     // Find task by ID
     public Task findTaskById(String taskId) {
 
@@ -125,44 +137,47 @@ public class TaskManager {
     }
 
     // Assign task to student
-    public void assignTask(String taskId, String studentId) {
+    public boolean assignTask(String taskId, String studentId) {
 
         Task task = findTaskOrNotify(taskId);
         if (task == null) {
-            return;
+            return false;
         }
 
         task.assignToStudent(studentId);
 
         System.out.println("Task assigned successfully!");
+        return true;
     }
 
     // Update task status
-    public void updateTaskStatus(
+    public boolean updateTaskStatus(
             String taskId, TaskStatus status) {
 
         Task task = findTaskOrNotify(taskId);
         if (task == null) {
-            return;
+            return false;
         }
 
         task.setStatus(status);
 
         System.out.println("Task status updated!");
+        return true;
     }
 
     // Update task priority
-    public void updateTaskPriority(
+    public boolean updateTaskPriority(
             String taskId, TaskPriority priority) {
 
         Task task = findTaskOrNotify(taskId);
         if (task == null) {
-            return;
+            return false;
         }
 
         task.setPriority(priority);
 
         System.out.println("Task priority updated!");
+        return true;
     }
 
     // Display all tasks

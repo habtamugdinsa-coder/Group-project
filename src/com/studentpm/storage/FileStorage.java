@@ -38,7 +38,7 @@ public class FileStorage {
         this.dataFolder = dataFolder;
     }
 
-    public void saveRecords(String fileName, List<String> records) {
+    public boolean saveRecords(String fileName, List<String> records) {
         try {
             Files.createDirectories(dataFolder);
             Path filePath = dataFolder.resolve(fileName);
@@ -48,8 +48,10 @@ public class FileStorage {
                     writer.newLine();
                 }
             }
+            return true;
         } catch (IOException e) {
             System.out.println("Error saving " + fileName + ": " + e.getMessage());
+            return false;
         }
     }
 
@@ -73,12 +75,12 @@ public class FileStorage {
     }
 
     // Students: id \t name
-    public void saveStudents(List<Student> students) {
+    public boolean saveStudents(List<Student> students) {
         List<String> records = new ArrayList<>();
         for (Student student : students) {
             records.add(escape(student.getId()) + DELIMITER + escape(student.getName()));
         }
-        saveRecords(STUDENTS_FILE, records);
+        return saveRecords(STUDENTS_FILE, records);
     }
 
     public List<Student> loadStudents() {
@@ -98,7 +100,7 @@ public class FileStorage {
     }
 
     // Teams: id \t name \t memberId1,memberId2,...
-    public void saveTeams(List<Team> teams) {
+    public boolean saveTeams(List<Team> teams) {
         List<String> records = new ArrayList<>();
         for (Team team : teams) {
             StringBuilder memberIds = new StringBuilder();
@@ -111,7 +113,7 @@ public class FileStorage {
             }
             records.add(escape(team.getId()) + DELIMITER + escape(team.getName()) + DELIMITER + memberIds);
         }
-        saveRecords(TEAMS_FILE, records);
+        return saveRecords(TEAMS_FILE, records);
     }
 
     public List<Team> loadTeams(List<Student> students) {
@@ -141,7 +143,7 @@ public class FileStorage {
     }
 
     // Projects: id \t title \t description \t teamId \t deadline
-    public void saveProjects(List<Project> projects) {
+    public boolean saveProjects(List<Project> projects) {
         List<String> records = new ArrayList<>();
         for (Project project : projects) {
             String teamId = project.getTeam() == null ? "" : escape(project.getTeam().getId());
@@ -153,7 +155,7 @@ public class FileStorage {
                     teamId,
                     deadline));
         }
-        saveRecords(PROJECTS_FILE, records);
+        return saveRecords(PROJECTS_FILE, records);
     }
 
     public List<Project> loadProjects(List<Team> teams) {
@@ -184,7 +186,7 @@ public class FileStorage {
     }
 
     // Tasks: taskId \t title \t description \t projectId \t assignedStudentId \t dueDate \t status \t priority
-    public void saveTasks(List<Task> tasks) {
+    public boolean saveTasks(List<Task> tasks) {
         List<String> records = new ArrayList<>();
         for (Task task : tasks) {
             String assignedId = task.getAssignedStudentId() == null ? "" : escape(task.getAssignedStudentId());
@@ -198,7 +200,7 @@ public class FileStorage {
                     task.getStatus().name(),
                     task.getPriority().name()));
         }
-        saveRecords(TASKS_FILE, records);
+        return saveRecords(TASKS_FILE, records);
     }
 
     public List<Task> loadTasks() {
