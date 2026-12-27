@@ -4,7 +4,7 @@ A JavaFX desktop application for organizing academic projects, teams, assigned t
 
 ## Requirements
 
-- Java 21 or newer
+- Java 25 (latest LTS) or newer
 - Maven 3.9 or newer
 
 In PowerShell, confirm `java -version` and `mvn -version` work before building. If either command is not recognized, install the missing tool or add its `bin` directory to `PATH`, then open a new terminal.
