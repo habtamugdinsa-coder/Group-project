@@ -1,22 +1,39 @@
-# Group-project
-A Java project-management application for creating academic projects and organizing teams.
+# Student Project Management System
 
-## Run with JavaFX
+A Java console application for managing academic projects, teams, students, assigned tasks, deadlines, priorities, and progress reports. The application uses Java standard-library APIs at runtime; JUnit is used only for tests.
 
-The application uses Java 21+ and Maven. Install Java 21 or newer and Maven 3.9+, then run:
+## Requirements
+
+- Java 21 or newer
+- Maven 3.9 or newer to build and run tests
+
+## Build, test, and run
+
+From the project directory:
 
 ```powershell
-cd "C:\Users\jituw\OneDrive\Desktop\OOP\Group-project"
-mvn javafx:run
+mvn verify
+java -cp target/classes com.studentpm.app.StudentProjectManagerApp
 ```
 
-Run tests with:
+The application saves its UTF-8 text data automatically to:
 
-```powershell
-mvn test
+```text
+%USERPROFILE%\.student-project-manager\projects.tsv
 ```
 
-Project data is saved automatically to:
-`%USERPROFILE%\.student-project-manager\projects.tsv`
+Projects and their teams, students, tasks, assignments, deadlines, priorities, and statuses are loaded when the application starts. Existing project files from earlier versions are imported; older tasks without recorded assignees are marked unassigned until assigned through the console.
 
-Saved projects and teams are loaded when the application starts.
+## Task and report rules
+
+- Task statuses are **Not Started**, **In Progress**, and **Completed**.
+- Priorities are Low (weight 1), Medium (weight 2), and High (weight 3).
+- A task is upcoming when its deadline is today through seven days from today, inclusive. A task is overdue when its deadline is before today. Completed tasks are excluded from both lists.
+- Project progress is completed tasks divided by all project tasks. It is reported as “Not available yet” when a project has no tasks.
+- Individual contribution is the student's completed task-priority weight divided by the total priority weight of all completed project tasks. It is reported as “Not available yet” until at least one task is completed.
+
+## Deliverables
+
+- [UML class diagram](docs/class-diagram.md)
+- [Demo script](docs/demo-script.md)
+- [Test cases and results](docs/test-results.md)

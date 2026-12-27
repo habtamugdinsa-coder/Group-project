@@ -1,6 +1,8 @@
 package com.studentpm.model;
 
-import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 /** Represents an academic project and the team responsible for it. */
@@ -9,9 +11,10 @@ public class Project {
     private String title;
     private String description;
     private Team team;
-    private LocalDate deadline;
+    private Deadline deadline;
+    private final List<Task> tasks = new ArrayList<>();
 
-    public Project(String id, String title, String description, Team team, LocalDate deadline) {
+    public Project(String id, String title, String description, Team team, Deadline deadline) {
         this.id = requireText(id, "Project ID");
         updateDetails(title, description, team, deadline);
     }
@@ -20,9 +23,38 @@ public class Project {
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public Team getTeam() { return team; }
-    public LocalDate getDeadline() { return deadline; }
+    public Deadline getDeadline() { return deadline; }
+    public List<Task> getTasks() { return Collections.unmodifiableList(tasks); }
 
-    public void updateDetails(String title, String description, Team team, LocalDate deadline) {
+    public void addTask(Task task) {
+        Objects.requireNonNull(task, "Task is required.");
+        if (!id.equals(task.getProjectId())) {
+            throw new IllegalArgumentException("Task belongs to a different project.");
+        }
+        if (tasks.stream().anyMatch(existing -> existing.getId().equals(task.getId()))) {
+            throw new IllegalArgumentException("Task ID already exists: " + task.getId());
+        }
+        tasks.add(task);
+    }
+
+    public void replaceTask(Task replacement) {
+        if (replacement == null || !id.equals(replacement.getProjectId())) {
+            throw new IllegalArgumentException("Replacement task must belong to this project.");
+        }
+        for (int index = 0; index < tasks.size(); index++) {
+            if (tasks.get(index).getId().equals(replacement.getId())) {
+                tasks.set(index, replacement);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Task not found: " + replacement.getId());
+    }
+
+    public boolean removeTask(String taskId) {
+        return taskId != null && tasks.removeIf(task -> task.getId().equals(taskId.trim()));
+    }
+
+    public void updateDetails(String title, String description, Team team, Deadline deadline) {
         this.title = requireText(title, "Project title");
         this.description = description == null ? "" : description.trim();
         this.team = team;
