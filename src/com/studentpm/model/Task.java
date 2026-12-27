@@ -1,144 +1,64 @@
-
 package com.studentpm.model;
 
+import java.util.Optional;
+
+/** An assigned task with a priority, status, and required deadline. */
 public class Task {
+    private final String id;
+    private final String projectId;
+    private final String title;
+    private final Student assignee;
+    private final Deadline deadline;
+    private final TaskPriority priority;
+    private final TaskStatus status;
 
-    private String taskId;
-    private String title;
-    private String description;
-    private String projectId;
-    private String assignedStudentId;
-    private Deadline deadline;
-    private TaskStatus status;
-    private TaskPriority priority;
-
-    // Constructor
-    public Task(String taskId, String title,
-                String description, String projectId,
-                Deadline deadline, TaskPriority priority) {
-
-        this.taskId = taskId;
-        updateTitle(title);
-        this.description = description;
-        this.projectId = projectId;
-        updateDeadline(deadline);
-        updatePriority(priority);
-        this.status = TaskStatus.NOT_STARTED;
+    public Task(String id, String projectId, String title, Student assignee,
+                Deadline deadline, TaskPriority priority, TaskStatus status) {
+        this(id, projectId, title, assignee, deadline, priority, status, false);
     }
 
-    // Getters
-    public String getTaskId() {
-        return taskId;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getProjectId() {
-        return projectId;
-    }
-
-    public String getAssignedStudentId() {
-        return assignedStudentId;
-    }
-
-    public Deadline getDeadline() {
-        return deadline;
-    }
-
-    public TaskStatus getStatus() {
-        return status;
-    }
-
-    public TaskPriority getPriority() {
-        return priority;
-    }
-
-    // Setters
-    public void setTitle(String title) {
-        updateTitle(title);
-    }
-
-    private void updateTitle(String title) {
-        if (title == null || title.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Task title cannot be empty."
-            );
+    private Task(String id, String projectId, String title, Student assignee,
+                 Deadline deadline, TaskPriority priority, TaskStatus status,
+                 boolean allowUnassigned) {
+        this.id = requireText(id, "Task ID");
+        this.projectId = requireText(projectId, "Project ID");
+        this.title = requireText(title, "Task title");
+        if (!allowUnassigned && assignee == null) {
+            throw new IllegalArgumentException("Task assignee is required.");
         }
-        this.title = title;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setDeadline(Deadline deadline) {
-        updateDeadline(deadline);
-    }
-
-    private void updateDeadline(Deadline deadline) {
-        if (deadline == null) {
-            throw new IllegalArgumentException(
-                "Deadline cannot be null."
-            );
-        }
+        this.assignee = assignee;
+        if (deadline == null) throw new IllegalArgumentException("Task deadline is required.");
+        if (priority == null) throw new IllegalArgumentException("Task priority is required.");
+        if (status == null) throw new IllegalArgumentException("Task status is required.");
         this.deadline = deadline;
-    }
-
-    public void setPriority(TaskPriority priority) {
-        updatePriority(priority);
-    }
-
-    private void updatePriority(TaskPriority priority) {
-        if (priority == null) {
-            throw new IllegalArgumentException(
-                "Priority cannot be null."
-            );
-        }
         this.priority = priority;
-    }
-
-    public void setStatus(TaskStatus status) {
-        if (status == null) {
-            throw new IllegalArgumentException(
-                "Status cannot be null."
-            );
-        }
         this.status = status;
     }
 
-    public void assignToStudent(String studentId) {
-        if (studentId == null || studentId.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Student ID cannot be empty."
-            );
-        }
-        this.assignedStudentId = studentId;
+    public static Task restore(String id, String projectId, String title, Student assignee,
+                               Deadline deadline, TaskPriority priority, TaskStatus status) {
+        return new Task(id, projectId, title, assignee, deadline, priority, status, true);
     }
 
-    public boolean isOverdue() {
-        return status != TaskStatus.COMPLETED
-                && deadline.isOverdue();
+    public String getId() { return id; }
+    public String getProjectId() { return projectId; }
+    public String getTitle() { return title; }
+    public Optional<Student> getAssignee() { return Optional.ofNullable(assignee); }
+    public Deadline getDeadline() { return deadline; }
+    public TaskPriority getPriority() { return priority; }
+    public TaskStatus getStatus() { return status; }
+
+    public Task withDetails(String title, Student assignee, Deadline deadline,
+                            TaskPriority priority, TaskStatus status) {
+        return new Task(id, projectId, title, assignee, deadline, priority, status);
     }
 
-    // Display task information
-    @Override
-    public String toString() {
-        return "Task ID: " + taskId +
-               "\nTitle: " + title +
-               "\nDescription: " + description +
-               "\nProject ID: " + projectId +
-               "\nAssigned Student: " +
-                    (assignedStudentId == null
-                    ? "Not Assigned" : assignedStudentId) +
-               "\nDeadline: " + deadline +
-               "\nPriority: " + priority +
-               "\nStatus: " + status +
-               "\nOverdue: " + (isOverdue() ? "Yes" : "No");
+    public int getPriorityWeight() {
+        return priority.getWeight();
+    }
+
+    private static String requireText(String value, String field) {
+        if (value == null || value.isBlank()) throw new IllegalArgumentException(field + " is required.");
+        return value.trim();
     }
 }

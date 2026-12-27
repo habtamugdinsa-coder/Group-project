@@ -3,12 +3,12 @@ package com.studentpm.model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 
 /** Represents a team of students responsible for a project. */
 public class Team {
     private String name;
-    private final List<String> members = new ArrayList<>();
+    private final List<Student> members = new ArrayList<>();
 
     public Team(String name) {
         if (name == null || name.isBlank())
@@ -23,21 +23,24 @@ public class Team {
         this.name = name.trim();
     }
 
-    public List<String> getMembers() { return Collections.unmodifiableList(members); }
+    public List<Student> getMembers() { return Collections.unmodifiableList(members); }
 
-    public void addMember(String member) {
-        if (member == null || member.isBlank())
-            throw new IllegalArgumentException("Member name is required.");
-        members.add(member.trim());
+    public void addMember(Student member) {
+        if (member == null) throw new IllegalArgumentException("Team member is required.");
+        if (findMember(member.getId()).isPresent()) {
+            throw new IllegalArgumentException("Student ID already belongs to this team: " + member.getId());
+        }
+        members.add(member);
     }
 
-    public boolean removeMember(String member) {
-        return members.remove(member == null ? null : member.trim());
+    public boolean removeMember(String studentId) {
+        return studentId != null && members.removeIf(member -> member.getId().equals(studentId.trim()));
     }
 
-    @Override public boolean equals(Object other) {
-        return other instanceof Team t && name.equalsIgnoreCase(t.name);
+    public Optional<Student> findMember(String studentId) {
+        if (studentId == null) return Optional.empty();
+        return members.stream().filter(member -> member.getId().equals(studentId.trim())).findFirst();
     }
-    @Override public int hashCode() { return Objects.hash(name.toLowerCase()); }
+
     @Override public String toString() { return name + " (" + members.size() + " member(s))"; }
 }

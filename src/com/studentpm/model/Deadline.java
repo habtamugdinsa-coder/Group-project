@@ -1,44 +1,34 @@
-
 package com.studentpm.model;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
-public class Deadline {
+/** A calendar deadline; today through seven days ahead is considered upcoming. */
+public final class Deadline {
+    public static final int UPCOMING_WINDOW_DAYS = 7;
 
-    private LocalDate dueDate;
+    private final LocalDate date;
 
-    public Deadline(LocalDate dueDate) {
-        updateDueDate(dueDate);
+    public Deadline(LocalDate date) {
+        if (date == null) throw new IllegalArgumentException("Deadline date is required.");
+        this.date = date;
     }
 
-    public LocalDate getDueDate() {
-        return dueDate;
+    public LocalDate getDate() { return date; }
+
+    public boolean isOverdue(LocalDate today) {
+        if (today == null) throw new IllegalArgumentException("Current date is required.");
+        return date.isBefore(today);
     }
 
-    public void setDueDate(LocalDate dueDate) {
-        updateDueDate(dueDate);
-    }
-
-    private void updateDueDate(LocalDate dueDate) {
-        if (dueDate == null) {
-            throw new IllegalArgumentException(
-                "Deadline cannot be empty."
-            );
-        }
-
-        this.dueDate = dueDate;
-    }
-
-    public boolean isOverdue() {
-        return dueDate.isBefore(LocalDate.now());
-    }
-
-    public boolean isDueToday() {
-        return dueDate.equals(LocalDate.now());
+    public boolean isUpcoming(LocalDate today) {
+        if (today == null) throw new IllegalArgumentException("Current date is required.");
+        long daysUntilDeadline = ChronoUnit.DAYS.between(today, date);
+        return daysUntilDeadline >= 0 && daysUntilDeadline <= UPCOMING_WINDOW_DAYS;
     }
 
     @Override
     public String toString() {
-        return dueDate.toString();
+        return date.toString();
     }
 }
