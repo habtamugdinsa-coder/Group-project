@@ -90,10 +90,37 @@ classDiagram
     ProjectManager ..> ProgressReport : generates
     ProjectManager ..> IndividualContributionReport : generates
 
+    class StudentProjectManagerApp {
+        +start(Stage)
+    }
+    class WorkspaceView {
+        -StringProperty selectedProjectId
+        +refreshProjectChoices()
+    }
+    class ProjectTaskQueue {
+        -ExecutorService executor
+        -ProjectManager manager
+        +initialize(...)
+        +submit(...)
+    }
+    class DashboardView
+    class ProjectsView
+    class TeamView
+    class TasksView
+    class DeadlinesView
+    class ReportsView
+    StudentProjectManagerApp --> WorkspaceView
+    WorkspaceView *-- DashboardView
+    WorkspaceView *-- ProjectsView
+    WorkspaceView *-- TeamView
+    WorkspaceView *-- TasksView
+    WorkspaceView *-- DeadlinesView
+    WorkspaceView *-- ReportsView
+    WorkspaceView --> ProjectTaskQueue
+    ProjectTaskQueue --> ProjectManager : serialized background operations
+
     class ConsoleApplication
-    class StudentProjectManagerApp
-    StudentProjectManagerApp --> ConsoleApplication
-    ConsoleApplication --> ProjectManager
+    ConsoleApplication --> ProjectManager : console interface retained for tests
 ```
 
 Legacy tasks imported from older files may have no assignee. New task creation and editing require an assignee from the project's team.

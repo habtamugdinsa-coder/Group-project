@@ -1,10 +1,10 @@
 # Test cases and results
 
-Run with `mvn verify`.
+Run automated checks with `mvn verify`.
 
-Latest result: **BUILD SUCCESS** — 9 tests run, 0 failures, 0 errors, 0 skipped.
+Latest result: **BUILD SUCCESS** — 10 tests run, 0 failures, 0 errors, 0 skipped.
 
-The suite in `test/com/studentpm/services/ProjectManagerTest.java` covers:
+`ProjectManagerTest` covers:
 
 1. Student inheritance and rejection of task assignments to non-team members.
 2. Deadline boundaries: yesterday, today, seven days ahead, and eight days ahead; completed tasks are excluded from upcoming/overdue lists.
@@ -15,3 +15,7 @@ The suite in `test/com/studentpm/services/ProjectManagerTest.java` covers:
 7. Missing input, invalid task fields, damaged persistence files, and rollback after a simulated save failure.
 8. Console handling of invalid menu input and end-of-input.
 9. End-to-end console workflow for project/team/task creation, status updates, reports, deadline listing, and persistence.
+
+`UiSupportTest` checks that the desktop screens' project, team, task, deadline, dashboard, and report snapshots reflect saved domain data.
+
+The documented desktop launch command, `mvn javafx:run`, was smoke-tested and remained running without startup errors. A clean build was also attempted, but Maven could not delete the locked `target/test-classes` directory; the subsequent `mvn verify` completed successfully.

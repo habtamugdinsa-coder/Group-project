@@ -1,38 +1,42 @@
 # Student Project Management System
 
-A Java console application for managing academic projects, teams, students, assigned tasks, deadlines, priorities, and progress reports. The application uses Java standard-library APIs at runtime; JUnit is used only for tests.
+A JavaFX desktop application for organizing academic projects, teams, assigned tasks, deadlines, and progress reports. Project data is stored locally in a UTF-8 text file; there is no database, network service, or authentication.
 
 ## Requirements
 
 - Java 21 or newer
-- Maven 3.9 or newer to build and run tests
+- Maven 3.9 or newer
 
-## Build, test, and run
+In PowerShell, confirm `java -version` and `mvn -version` work before building. If either command is not recognized, install the missing tool or add its `bin` directory to `PATH`, then open a new terminal.
+
+## Build, test, and launch
 
 From the project directory:
 
 ```powershell
 mvn verify
-java -cp target/classes com.studentpm.app.StudentProjectManagerApp
+mvn javafx:run
 ```
 
-The application saves its UTF-8 text data automatically to:
+The application saves data automatically to:
 
 ```text
 %USERPROFILE%\.student-project-manager\projects.tsv
 ```
 
-Projects and their teams, students, tasks, assignments, deadlines, priorities, and statuses are loaded when the application starts. Existing project files from earlier versions are imported; older tasks without recorded assignees are marked unassigned until assigned through the console.
+Existing project files from earlier versions are imported. Older tasks without recorded assignees appear as unassigned and can be assigned to a team member from the Tasks screen.
 
-## Task and report rules
+## Workflows
 
-- Task statuses are **Not Started**, **In Progress**, and **Completed**.
-- Priorities are Low (weight 1), Medium (weight 2), and High (weight 3).
-- A task is upcoming when its deadline is today through seven days from today, inclusive. A task is overdue when its deadline is before today. Completed tasks are excluded from both lists.
-- Project progress is completed tasks divided by all project tasks. It is reported as “Not available yet” when a project has no tasks.
-- Individual contribution is the student's completed task-priority weight divided by the total priority weight of all completed project tasks. It is reported as “Not available yet” until at least one task is completed.
+- Create, edit, and delete academic projects; project deadlines are optional.
+- Create or rename a project team and add or remove students.
+- Create, edit, assign, and delete tasks. Task assignees must belong to the project's team.
+- Navigate between Overview, Projects, Team, Tasks, Deadlines, and Reports. The active project picker scopes team, task, and report screens.
+- Track task priorities and the statuses **Not Started**, **In Progress**, and **Completed**.
+- Review upcoming tasks (due today through seven days ahead, inclusive) and overdue tasks. Completed tasks are excluded from both lists.
+- View project completion and individual contribution reports. Contribution uses completed priority weights: Low=1, Medium=2, High=3. A report displays “Not available yet” when there is no completed work to measure.
 
-## Deliverables
+## Project documentation
 
 - [UML class diagram](docs/class-diagram.md)
 - [Demo script](docs/demo-script.md)
