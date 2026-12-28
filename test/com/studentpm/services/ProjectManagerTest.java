@@ -243,6 +243,23 @@ class ProjectManagerTest {
                 .listTasks("P-CLI").size());
     }
 
+    @Test
+    void restoresProjectDetailsWhenPersistenceFails() {
+        InMemoryRepository repository = new InMemoryRepository();
+        ProjectManager manager = new ProjectManager(repository);
+
+        manager.createProject("P-8", "Original title", "Original description", null);
+
+        repository.failNextSave = true;
+
+        assertThrows(ProjectPersistenceException.class,
+                () -> manager.updateProject(
+                        "P-8", "Changed title", "Changed description", null));
+
+        Project restored = manager.findProject("P-8").orElseThrow();
+        assertEquals("Original title", restored.getTitle());
+        assertEquals("Original description", restored.getDescription());
+    }
     private ProjectManager manager(String fileName) {
         return new ProjectManager(new TextFileProjectRepository(tempDirectory.resolve(fileName)));
     }
