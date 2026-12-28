@@ -274,6 +274,20 @@ class ProjectManagerTest {
 
         assertTrue(manager.findProject("P-9").isPresent());
     }
+    @Test
+    void removesNewTeamWhenPersistenceFails() {
+        InMemoryRepository repository = new InMemoryRepository();
+        ProjectManager manager = new ProjectManager(repository);
+
+        Project project = manager.createProject("P-10", "Team rollback", "", null);
+
+        repository.failNextSave = true;
+
+        assertThrows(ProjectPersistenceException.class,
+                () -> manager.createTeam("P-10", "Temporary Team"));
+
+        assertNull(project.getTeam());
+    }
     private ProjectManager manager(String fileName) {
         return new ProjectManager(new TextFileProjectRepository(tempDirectory.resolve(fileName)));
     }
