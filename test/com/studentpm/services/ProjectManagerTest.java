@@ -260,6 +260,20 @@ class ProjectManagerTest {
         assertEquals("Original title", restored.getTitle());
         assertEquals("Original description", restored.getDescription());
     }
+    @Test
+    void restoresDeletedProjectWhenPersistenceFails() {
+        InMemoryRepository repository = new InMemoryRepository();
+        ProjectManager manager = new ProjectManager(repository);
+
+        manager.createProject("P-9", "Keep this project", "", null);
+
+        repository.failNextSave = true;
+
+        assertThrows(ProjectPersistenceException.class,
+                () -> manager.deleteProject("P-9"));
+
+        assertTrue(manager.findProject("P-9").isPresent());
+    }
     private ProjectManager manager(String fileName) {
         return new ProjectManager(new TextFileProjectRepository(tempDirectory.resolve(fileName)));
     }
