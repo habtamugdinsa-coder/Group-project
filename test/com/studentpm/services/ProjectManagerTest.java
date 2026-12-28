@@ -288,6 +288,22 @@ class ProjectManagerTest {
 
         assertNull(project.getTeam());
     }
+    @Test
+    void restoresTeamNameWhenRenamePersistenceFails() {
+        InMemoryRepository repository = new InMemoryRepository();
+        ProjectManager manager = new ProjectManager(repository);
+
+        manager.createProject("P-11", "Rename rollback", "", null);
+        manager.createTeam("P-11", "Original Team");
+
+        repository.failNextSave = true;
+
+        assertThrows(ProjectPersistenceException.class,
+                () -> manager.renameTeam("P-11", "Changed Team"));
+
+        assertEquals("Original Team",
+                manager.findProject("P-11").orElseThrow().getTeam().getName());
+    }
     private ProjectManager manager(String fileName) {
         return new ProjectManager(new TextFileProjectRepository(tempDirectory.resolve(fileName)));
     }
