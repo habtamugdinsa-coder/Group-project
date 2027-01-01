@@ -37,12 +37,12 @@ public final class WorkspaceView extends BorderPane {
     private final Map<Section, RefreshablePage> pages = new EnumMap<>(Section.class);
     private RefreshablePage activePage;
 
-    public WorkspaceView(ProjectTaskQueue operations, Stage owner) {
+    public WorkspaceView(ProjectTaskQueue operations, Stage owner, String username, Runnable onSignOut) {
         this.operations = operations;
         this.owner = owner;
         getStyleClass().add("workspace");
 
-        setTop(createHeader());
+        setTop(createHeader(username, onSignOut));
         setLeft(createNavigation());
         setCenter(pageHost);
         setBottom(createStatusBar());
@@ -66,7 +66,7 @@ public final class WorkspaceView extends BorderPane {
         refreshProjectChoices(null);
     }
 
-    private Node createHeader() {
+    private Node createHeader(String username, Runnable onSignOut) {
         Label brand = new Label("Student Project Manager");
         brand.getStyleClass().add("brand-title");
         Label scope = new Label("Academic projects, teams, and tasks");
@@ -84,7 +84,9 @@ public final class WorkspaceView extends BorderPane {
 
         HBox picker = new HBox(10, projectLabel, projectPicker);
         picker.setAlignment(Pos.CENTER_RIGHT);
-        HBox header = new HBox(20, branding, picker);
+        Button signOut = new Button("Sign out (" + username + ")");
+        signOut.setOnAction(event -> onSignOut.run());
+        HBox header = new HBox(20, branding, picker, signOut);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(20, 28, 18, 28));
         HBox.setHgrow(branding, Priority.ALWAYS);

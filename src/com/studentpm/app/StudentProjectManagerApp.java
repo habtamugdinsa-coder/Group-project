@@ -1,6 +1,8 @@
 package com.studentpm.app;
 
+import com.studentpm.services.AccountStore;
 import com.studentpm.ui.ProjectTaskQueue;
+import com.studentpm.ui.SignInView;
 import com.studentpm.ui.WorkspaceView;
 import javafx.application.Application;
 import javafx.geometry.Pos;
@@ -31,8 +33,13 @@ public final class StudentProjectManagerApp extends Application {
         stage.show();
 
         operations.initialize(
-                () -> root.setCenter(new WorkspaceView(operations, stage)),
+                () -> showSignIn(root, stage),
                 error -> showStartupError(root, stage, error));
+    }
+
+    private void showSignIn(BorderPane root, Stage stage) {
+        root.setCenter(new SignInView(new AccountStore(), username -> root.setCenter(
+                new WorkspaceView(operations, stage, username, () -> showSignIn(root, stage)))));
     }
 
     @Override
@@ -64,7 +71,7 @@ public final class StudentProjectManagerApp extends Application {
         retry.setOnAction(event -> {
             root.setCenter(loadingView());
             operations.initialize(
-                    () -> root.setCenter(new WorkspaceView(operations, stage)),
+                    () -> showSignIn(root, stage),
                     nextError -> showStartupError(root, stage, nextError));
         });
         VBox view = new VBox(14, title, detail, retry);

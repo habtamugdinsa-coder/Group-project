@@ -4,13 +4,13 @@ import java.util.Optional;
 
 /** An assigned task with a priority, status, and required deadline. */
 public class Task {
-    private final String id;
-    private final String projectId;
-    private final String title;
-    private final Student assignee;
-    private final Deadline deadline;
-    private final TaskPriority priority;
-    private final TaskStatus status;
+    public final String id;
+    public final String projectId;
+    public final String title;
+    public final Student assignee;
+    public final Deadline deadline;
+    public final TaskPriority priority;
+    public final TaskStatus status;
 
     public Task(String id, String projectId, String title, Student assignee,
                 Deadline deadline, TaskPriority priority, TaskStatus status) {

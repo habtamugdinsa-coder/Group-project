@@ -4,8 +4,8 @@ import java.util.Objects;
 
 /** Shared identity and display information for users in the project domain. */
 public abstract class User {
-    private final String id;
-    private final String name;
+    public final String id;
+    public final String name;
 
     protected User(String id, String name) {
         this.id = requireText(id, "User ID");

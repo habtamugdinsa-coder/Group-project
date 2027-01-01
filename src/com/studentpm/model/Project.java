@@ -7,7 +7,7 @@ import java.util.Objects;
 
 /** Represents an academic project and the team responsible for it. */
 public class Project {
-    private final String id;
+    public final String id;
     private String title;
     private String description;
     private Team team;

@@ -1,6 +1,6 @@
 # Student Project Management System
 
-A JavaFX desktop application for organizing academic projects, teams, assigned tasks, deadlines, and progress reports. Project data is stored locally in a UTF-8 text file; there is no database, network service, or authentication.
+A JavaFX desktop application for organizing academic projects, teams, assigned tasks, deadlines, and progress reports. Project data is stored locally in a UTF-8 text file; there is no database or network service. A sign-in home page protects access to the app; all accounts on one computer share the same project data.
 
 ## Requirements
 
